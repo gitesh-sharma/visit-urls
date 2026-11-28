@@ -56,7 +56,7 @@ $('f').addEventListener('submit',async e=>{
     const r=await fetch('/api/shorten',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('url').value,slug:$('slug').value,days:$('days').value})});
     const d=await r.json();
     if(!r.ok){$('err').textContent=d.error||'Something went wrong.';return}
-    $('short').textContent=d.short;$('key').textContent=d.key;$('open').href=d.short;$('res').hidden=false;drawQR($('qrc'),d.short,180,{css:180});
+    $('short').textContent=d.short;$('key').textContent=d.key;$('open').href=d.short;$('res').hidden=false;loadImg('/icon-192.png').then(im=>drawQR($('qrc'),d.short,180,{css:180,center:im})).catch(()=>drawQR($('qrc'),d.short,180,{css:180}));
     try{const k=JSON.parse(localStorage.getItem('vu_keys')||'{}');k[d.slug]=d.key;localStorage.setItem('vu_keys',JSON.stringify(k))}catch{}
     $('res').scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch{$('err').textContent='No connection. Check your internet and try again.'}

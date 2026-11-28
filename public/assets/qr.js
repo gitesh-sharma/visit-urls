@@ -2298,18 +2298,33 @@ var qrcode = function() {
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 function qrModel(t, lvl) { var q = qrcode(0, lvl || 'M'); q.addData(t); q.make(); return q; }
+function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
+function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+// o: { level, dark, light, css, center (loaded Image or null), round }
 function drawQR(cv, text, px, o) {
   o = o || {};
-  var q = qrModel(text, o.level), n = q.getModuleCount(), m = 2, u = Math.max(1, Math.floor(px / (n + 2 * m))), s = u * (n + 2 * m);
+  var q = qrModel(text, o.center ? 'H' : o.level), n = q.getModuleCount(), m = 2, u = Math.max(1, Math.floor(px / (n + 2 * m))), s = u * (n + 2 * m);
   cv.width = cv.height = s;
   var x = cv.getContext('2d');
   x.fillStyle = o.light || '#fff'; x.fillRect(0, 0, s, s); x.fillStyle = o.dark || '#000';
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + m) * u, (r + m) * u, u, u);
+  if (o.center) {
+    var p = Math.round(s * .24), a = Math.round((s - p) / 2), pad = Math.round(p * .1), im = p - 2 * pad;
+    rr(x, a, a, p, p, p * .2); x.fillStyle = o.light || '#fff'; x.fill();
+    x.save(); rr(x, a + pad, a + pad, im, im, o.round ? im / 2 : im * .18); x.clip();
+    var w = o.center.naturalWidth || o.center.width, h = o.center.naturalHeight || o.center.height, k = Math.min(w, h);
+    x.drawImage(o.center, (w - k) / 2, (h - k) / 2, k, k, a + pad, a + pad, im, im); x.restore();
+  }
   cv.style.width = (o.css || Math.min(px, s)) + 'px';
 }
+// o: { level, dark, light, round, centerHref (data: URI) }
 function qrSvg(text, o) {
   o = o || {};
-  var q = qrModel(text, o.level), n = q.getModuleCount(), m = 2, z = n + 2 * m, d = '';
+  var q = qrModel(text, o.centerHref ? 'H' : o.level), n = q.getModuleCount(), m = 2, z = n + 2 * m, d = '', mid = '';
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + z + ' ' + z + '" shape-rendering="crispEdges"><rect width="' + z + '" height="' + z + '" fill="' + (o.light || '#fff') + '"/><path d="' + d + '" fill="' + (o.dark || '#000') + '"/></svg>';
+  if (o.centerHref) {
+    var p = z * .24, a = (z - p) / 2, pad = p * .1, im = p - 2 * pad, ra = o.round ? im / 2 : im * .18;
+    mid = '<rect x="' + a + '" y="' + a + '" width="' + p + '" height="' + p + '" rx="' + p * .2 + '" fill="' + (o.light || '#fff') + '"/><clipPath id="qc"><rect x="' + (a + pad) + '" y="' + (a + pad) + '" width="' + im + '" height="' + im + '" rx="' + ra + '"/></clipPath><image href="' + o.centerHref + '" x="' + (a + pad) + '" y="' + (a + pad) + '" width="' + im + '" height="' + im + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#qc)"/>';
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + z + ' ' + z + '" shape-rendering="crispEdges"><rect width="' + z + '" height="' + z + '" fill="' + (o.light || '#fff') + '"/><path d="' + d + '" fill="' + (o.dark || '#000') + '"/>' + mid + '</svg>';
 }

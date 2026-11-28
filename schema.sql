@@ -10,9 +10,14 @@ CREATE TABLE IF NOT EXISTS links (
 CREATE TABLE IF NOT EXISTS bios (
   username TEXT PRIMARY KEY,
   display_name TEXT, bio TEXT, avatar TEXT, theme TEXT,
-  links_json TEXT, edit_key_hash TEXT NOT NULL,
+  links_json TEXT, socials_json TEXT, avatar_img TEXT, qr_center TEXT, edit_key_hash TEXT NOT NULL,
   views INTEGER DEFAULT 0, created_at INTEGER, updated_at INTEGER,
   disabled INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT, reason TEXT, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS blocked_domains (domain TEXT PRIMARY KEY);
+
+-- Upgrading an older database (run once each, ignore "duplicate column" errors):
+-- ALTER TABLE bios ADD COLUMN avatar_img TEXT;
+-- ALTER TABLE bios ADD COLUMN socials_json TEXT;
+-- ALTER TABLE bios ADD COLUMN qr_center TEXT;

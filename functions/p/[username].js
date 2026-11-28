@@ -7,7 +7,7 @@ const COMPANY = 'https://gitesh-sharma.github.io/en/org/index.html';
 
 export async function onRequestGet({ request, params, env, waitUntil }) {
   const u = String(params.username).toLowerCase();
-  const r = await env.DB.prepare('SELECT display_name,bio,avatar,theme,links_json,socials_json,updated_at,disabled,avatar_img IS NOT NULL AS has_img FROM bios WHERE username=?').bind(u).first();
+  const r = await env.DB.prepare('SELECT display_name,bio,avatar,theme,links_json,socials_json,qr_center,updated_at,disabled,avatar_img IS NOT NULL AS has_img FROM bios WHERE username=?').bind(u).first();
   if (!r || r.disabled) return new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Page not found</title><body style="font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center"><div><h1>Page not found</h1><p>This page does not exist or was removed.</p><p><a href="/create-bio">Create your own page</a></p></div>', { status: 404, headers: H });
   waitUntil(env.DB.prepare('UPDATE bios SET views = views + 1 WHERE username=?').bind(u).run());
   const pageUrl = `${new URL(request.url).origin}/p/${u}`;
@@ -17,6 +17,8 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   const links = JSON.parse(r.links_json || '[]').map(l => `<a class="b" href="${esc(l.url)}" rel="nofollow noopener ugc" target="_blank">${esc(l.title)}</a>`).join('');
   const soc = JSON.parse(r.socials_json || '[]').filter(s => ICONS[s.p]).map(s => `<a class="s" href="${esc(s.url)}" rel="nofollow noopener ugc" target="_blank" aria-label="${esc(SOCIALS[s.p].name)}"><svg viewBox="${ICONS[s.p].vb}" fill="currentColor" aria-hidden="true"><path d="${ICONS[s.p].d}"/></svg></a>`).join('');
   const av = r.has_img ? `<img class="av" src="/api/avatar/${encodeURIComponent(u)}?v=${r.updated_at}" alt="">` : `<div class="av" aria-hidden="true">${esc(r.avatar)}</div>`;
+  const qc = r.qr_center || 'logo';
+  const center = qc === 'none' ? null : (qc === 'photo' && r.has_img ? { href: `/api/avatar/${encodeURIComponent(u)}?v=${r.updated_at}`, round: true } : { href: '/favicon.svg' });
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>${esc(r.display_name)}</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:${bg};color:${fg};font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 18px 28px}
 .top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
@@ -34,6 +36,6 @@ footer{margin-top:30px;font-size:14px;opacity:.8;text-align:center}footer a{colo
 <div class="top"><a class="tb" href="/" aria-label="Visit URLs home"><img src="/favicon.svg" alt=""></a><button class="tb" id="sh" type="button" aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
 <main>${av}<h1>${esc(r.display_name)}</h1><p>${esc(r.bio)}</p>${soc ? `<div class="soc">${soc}</div>` : ''}${links}</main>
 <footer><a href="/create-bio">Make your own page</a><a href="/report?t=${encodeURIComponent('/p/' + u)}">Report</a><p class="pw">Powered by <a href="${COMPANY}">Sharmaji Technology Media</a></p></footer>
-<aside class="qr" aria-label="Scan to open this page on your phone"><span>View on mobile</span>${qrSvg(pageUrl)}</aside>
+<aside class="qr" aria-label="Scan to open this page on your phone"><span>View on mobile</span>${qrSvg(pageUrl, { center })}</aside>
 <div id="toast" role="status" aria-live="polite"></div><script src="/assets/share.js"></script></body></html>`, { headers: H });
 }

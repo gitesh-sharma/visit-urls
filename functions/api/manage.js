@@ -23,8 +23,8 @@ export async function onRequestPost({ request, env }) {
     } else {
       const c = cleanBio(b.data || {}, origin);
       if (c.error) return json({ error: c.error }, 400);
-      await env.DB.prepare('UPDATE bios SET display_name=?,bio=?,avatar=?,theme=?,links_json=?,socials_json=?,avatar_img=?,updated_at=? WHERE username=?')
-        .bind(c.name, c.bio, c.avatar, c.theme, JSON.stringify(c.links), JSON.stringify(c.socials), c.removePhoto ? null : (c.photo || row.avatar_img), Date.now(), id).run();
+      await env.DB.prepare('UPDATE bios SET display_name=?,bio=?,avatar=?,theme=?,links_json=?,socials_json=?,avatar_img=?,qr_center=?,updated_at=? WHERE username=?')
+        .bind(c.name, c.bio, c.avatar, c.theme, JSON.stringify(c.links), JSON.stringify(c.socials), c.removePhoto ? null : (c.photo || row.avatar_img), c.qrCenter, Date.now(), id).run();
     }
     return json({ ok: true });
   }
