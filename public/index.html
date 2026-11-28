@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Visit URLs – Free link shortener, no login</title>
 <meta name="description" content="Shorten links and build link-in-bio pages for free. No sign-up, no login.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#07090f"><meta name="msapplication-TileColor" content="#07090f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header>
-  <a class="logo" href="/"><i>v</i>visit-urls</a>
-  <nav><a href="/create-bio">Link in bio</a><a href="/manage">Manage</a></nav>
+  <a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30">visit-urls</a>
+  <nav><a href="/create-bio">Link in bio</a><a href="/qr">QR code</a><a href="/manage">Manage</a></nav>
 </header>
 <main>
   <h1>Short links.<br>No sign-up.</h1>
@@ -41,10 +42,12 @@
       <button id="copy" type="button">Copy link</button>
       <a href="#" id="open" target="_blank" rel="noopener"><button class="ghost" type="button">Open link</button></a>
     </div>
+    <canvas id="qrc" class="qrc" aria-label="QR code for your short link"></canvas>
     <div class="key">Your secret key: <code id="key"></code><br>Save it now. You need it to edit or delete this link, and we cannot recover it.</div>
   </section>
 </main>
-<footer><a href="/about">About</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p></footer>
+<footer><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p><p class="pw">Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></footer>
+<script src="/assets/qr.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 $('f').addEventListener('submit',async e=>{
@@ -53,7 +56,7 @@ $('f').addEventListener('submit',async e=>{
     const r=await fetch('/api/shorten',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('url').value,slug:$('slug').value,days:$('days').value})});
     const d=await r.json();
     if(!r.ok){$('err').textContent=d.error||'Something went wrong.';return}
-    $('short').textContent=d.short;$('key').textContent=d.key;$('open').href=d.short;$('res').hidden=false;
+    $('short').textContent=d.short;$('key').textContent=d.key;$('open').href=d.short;$('res').hidden=false;drawQR($('qrc'),d.short,180,{css:180});
     try{const k=JSON.parse(localStorage.getItem('vu_keys')||'{}');k[d.slug]=d.key;localStorage.setItem('vu_keys',JSON.stringify(k))}catch{}
     $('res').scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch{$('err').textContent='No connection. Check your internet and try again.'}

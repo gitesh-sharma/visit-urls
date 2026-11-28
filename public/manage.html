@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manage a link or page – Visit URLs</title><meta name="description" content="Manage a link or page">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#07090f"><meta name="msapplication-TileColor" content="#07090f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css"></head><body>
-<header><a class="logo" href="/"><i>v</i>visit-urls</a><nav><a href="/create-bio">Link in bio</a><a href="/manage">Manage</a></nav></header>
+<header><a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30">visit-urls</a><nav><a href="/create-bio">Link in bio</a><a href="/qr">QR code</a><a href="/manage">Manage</a></nav></header>
 <main class="page"><h1>Manage your link or page</h1>
 <p class="sub">Enter the name and the secret key you saved when you created it.</p>
 <form id="f"><label for="ty">What is it?</label><select id="ty"><option value="link">Short link</option><option value="bio">Link-in-bio page</option></select>
@@ -15,7 +16,7 @@
 <p class="short" id="ttl"></p><p class="hint" id="stats"></p>
 <div id="le"><label for="u">Destination link</label><input id="u" type="url"><div class="actions"><button type="button" id="save">Save change</button></div></div>
 <div id="be" hidden><div class="actions"><a id="ed" href="#"><button type="button">Edit this page</button></a></div></div>
-<div class="actions"><button type="button" class="ghost" id="del">Delete</button></div><p class="hint" id="msg" role="status"></p></section></main><footer><a href="/about">About</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p></footer>
+<div class="actions"><button type="button" class="ghost" id="del">Delete</button></div><p class="hint" id="msg" role="status"></p></section></main><footer><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p><p class="pw">Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></footer>
 <script src="/assets/app.js"></script><script>
 const ty=()=>$('ty').value, KS=()=>ty()==='link'?'vu_keys':'vu_bio_keys';
 const fill=()=>{const k=store(KS(),$('i').value.trim().toLowerCase());if(k)$('k').value=k};
