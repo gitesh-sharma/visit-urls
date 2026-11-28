@@ -11,8 +11,12 @@
 <div id="kb" hidden><label for="k">Secret key (needed to save changes)</label><input id="k" autocomplete="off"><div class="actions"><button type="button" id="load">Load my page</button></div></div>
 <label for="u">Page name</label><div class="pre"><span>visit-urls.pages.dev/p/</span><input id="u" maxlength="20" required autocomplete="off" placeholder="yourname"></div><p class="hint" id="uh"></p>
 <div class="row"><div><label for="n">Display name</label><input id="n" maxlength="50" required></div><div><label for="a">Avatar emoji</label><input id="a" maxlength="4" value="🙂"></div></div>
+<label for="ph">Profile photo (optional)</label><input id="ph" type="file" accept="image/*">
+<div class="actions"><img id="pv" alt="Your photo" hidden><button type="button" class="ghost" id="rm" hidden>Remove photo</button></div><p class="hint">Cropped to a small square on your device. If you skip it, the emoji is used.</p>
 <label for="b">Short bio (optional)</label><input id="b" maxlength="200">
-<label for="t">Colour theme</label><select id="t"><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option><option value="night">Night</option><option value="paper">Paper</option></select>
+<label for="t">Colour theme</label><select id="t"><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option><option value="night">Night</option><option value="paper">Paper</option></select>
+<label>Social icons (optional)</label><div id="ss"></div>
+<div class="actions"><button type="button" class="ghost" id="adds">Add a social icon</button></div>
 <label>Your links (up to 20)</label><div id="ls"></div>
 <div class="actions"><button type="button" class="ghost" id="add">Add another link</button></div>
 <button id="go" type="submit">Create my page</button><p class="err" id="err" role="alert"></p></form>
@@ -20,23 +24,36 @@
 <div class="actions"><button id="cp" type="button">Copy</button><a href="#" id="op" target="_blank" rel="noopener"><button class="ghost" type="button">Open page</button></a></div>
 <div class="key" id="kk">Your secret key: <code id="key"></code><br>Save it now. You need it to edit or delete this page, and we cannot recover it.</div></section></main><footer><a href="/about">About</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p></footer>
 <script src="/assets/app.js"></script><script>
-const ed=new URLSearchParams(location.search).get('edit'),ls=$('ls');
+const SOC={instagram:'Instagram',youtube:'YouTube',facebook:'Facebook',x:'X (Twitter)',whatsapp:'WhatsApp',telegram:'Telegram',linkedin:'LinkedIn',github:'GitHub',tiktok:'TikTok',snapchat:'Snapchat',pinterest:'Pinterest',threads:'Threads',discord:'Discord',spotify:'Spotify',twitch:'Twitch'};
+const ed=new URLSearchParams(location.search).get('edit'),ls=$('ls'),ss=$('ss');let photo='',rmPhoto=false;
 function row(t='',u=''){const d=document.createElement('div');d.className='lr';d.innerHTML='<input placeholder="Title" maxlength="40" aria-label="Link title"><input type="url" placeholder="https://..." aria-label="Link address"><button type="button" class="ghost">Remove</button>';
 d.children[0].value=t;d.children[1].value=u;d.children[2].onclick=()=>d.remove();ls.append(d)}
-$('add').onclick=()=>{if(ls.children.length<20)row()};row();
+function srow(p='instagram',u=''){const d=document.createElement('div');d.className='lr s2';d.innerHTML='<select aria-label="Platform">'+Object.entries(SOC).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><input placeholder="Username or full link" maxlength="200" aria-label="Username or link"><button type="button" class="ghost">Remove</button>';
+d.children[0].value=p;d.children[1].value=u;d.children[2].onclick=()=>d.remove();ss.append(d)}
+$('add').onclick=()=>{if(ls.children.length<20)row()};$('adds').onclick=()=>{if(ss.children.length<10)srow()};row();
 const links=()=>[...ls.children].map(d=>({title:d.children[0].value,url:d.children[1].value})).filter(l=>l.title||l.url);
+const socials=()=>[...ss.children].map(d=>({p:d.children[0].value,url:d.children[1].value})).filter(s=>s.url.trim());
+$('ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('err').textContent='';
+try{const b=await createImageBitmap(f),s=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=256;
+c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,256,256);
+let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>70000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}
+photo=u;rmPhoto=false;$('pv').src=u;$('pv').hidden=false;$('rm').hidden=false}catch{$('err').textContent='Could not read this photo. Try a JPG or PNG.'}};
+$('rm').onclick=()=>{photo='';rmPhoto=true;$('pv').hidden=true;$('rm').hidden=true;$('ph').value=''};
 $('u').onblur=async()=>{if(ed)return;const v=$('u').value.trim().toLowerCase();if(!v)return;
 const d=await fetch('/api/check?type=username&v='+encodeURIComponent(v)).then(r=>r.json()).catch(()=>null);if(!d)return;
 $('uh').textContent=d.available?'Available':d.reason;$('uh').className='hint'+(d.available?' ok':'')};
 async function load(){$('err').textContent='';const r=await api('/api/manage',{type:'bio',id:ed,key:$('k').value,action:'get'});
 if(!r.ok){$('err').textContent=r.d.error;return}const d=r.d;$('n').value=d.display_name;$('a').value=d.avatar;$('b').value=d.bio||'';$('t').value=d.theme;
-ls.innerHTML='';d.links.forEach(l=>row(l.title,l.url));store('vu_bio_keys',ed,$('k').value.trim())}
+ls.innerHTML='';d.links.forEach(l=>row(l.title,l.url));ss.innerHTML='';d.socials.forEach(s=>srow(s.p,s.url));
+if(d.has_photo){$('pv').src='/api/avatar/'+encodeURIComponent(ed)+'?v='+d.updated_at;$('pv').hidden=false;$('rm').hidden=false}
+store('vu_bio_keys',ed,$('k').value.trim())}
 if(ed){$('h').textContent='Edit your page';$('u').value=ed;$('u').readOnly=true;$('kb').hidden=false;$('go').textContent='Save changes';$('k').value=store('vu_bio_keys',ed);$('load').onclick=load;if($('k').value)load()}
 $('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('go').disabled=true;
-const data={display_name:$('n').value,bio:$('b').value,avatar:$('a').value,theme:$('t').value,links:links()};
+const data={display_name:$('n').value,bio:$('b').value,avatar:$('a').value,theme:$('t').value,links:links(),socials:socials(),photo,remove_photo:rmPhoto};
 const r=ed?await api('/api/manage',{type:'bio',id:ed,key:$('k').value,action:'update',data}):await api('/api/bio',{username:$('u').value.trim().toLowerCase(),...data});
 $('go').disabled=false;if(!r.ok){$('err').textContent=r.d.error;return}
 const user=ed||r.d.username,url=location.origin+'/p/'+user;$('short').textContent=url;$('op').href=url;$('res').hidden=false;
 $('kk').hidden=!!ed;if(!ed){$('key').textContent=r.d.key;store('vu_bio_keys',user,r.d.key)}
-$('cp').onclick=()=>copy($('cp'),url);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})};</script>
+$('cp').onclick=()=>copy($('cp'),url);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})};
+</script>
 </body></html>

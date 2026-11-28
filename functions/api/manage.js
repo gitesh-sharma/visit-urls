@@ -10,8 +10,8 @@ export async function onRequestPost({ request, env }) {
   const origin = new URL(request.url).origin;
   if (b.action === 'delete') { await env.DB.prepare(`DELETE FROM ${t} WHERE ${col}=?`).bind(id).run(); return json({ ok: true }); }
   if (b.action === 'get') {
-    const { edit_key_hash, ...pub } = row;
-    if (!link) pub.links = JSON.parse(row.links_json || '[]');
+    const { edit_key_hash, avatar_img, ...pub } = row;
+    if (!link) { pub.links = JSON.parse(row.links_json || '[]'); pub.socials = JSON.parse(row.socials_json || '[]'); pub.has_photo = !!avatar_img; }
     return json(pub);
   }
   if (b.action === 'update') {
@@ -23,8 +23,8 @@ export async function onRequestPost({ request, env }) {
     } else {
       const c = cleanBio(b.data || {}, origin);
       if (c.error) return json({ error: c.error }, 400);
-      await env.DB.prepare('UPDATE bios SET display_name=?,bio=?,avatar=?,theme=?,links_json=?,updated_at=? WHERE username=?')
-        .bind(c.name, c.bio, c.avatar, c.theme, JSON.stringify(c.links), Date.now(), id).run();
+      await env.DB.prepare('UPDATE bios SET display_name=?,bio=?,avatar=?,theme=?,links_json=?,socials_json=?,avatar_img=?,updated_at=? WHERE username=?')
+        .bind(c.name, c.bio, c.avatar, c.theme, JSON.stringify(c.links), JSON.stringify(c.socials), c.removePhoto ? null : (c.photo || row.avatar_img), Date.now(), id).run();
     }
     return json({ ok: true });
   }
