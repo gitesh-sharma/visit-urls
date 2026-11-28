@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report a link or page – Visit URLs</title><meta name="description" content="Report a link or page">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header><a class="logo" href="/"><i>v</i>visit-urls</a><nav><a href="/create-bio">Link in bio</a><a href="/manage">Manage</a></nav></header>
+<main class="page"><h1>Report a link or page</h1>
+<p class="sub">Tell us about a short link or bio page that breaks the <a href="/terms">rules</a>.</p>
+<form id="f"><label for="t">Link or page address</label><input id="t" maxlength="300" placeholder="visit-urls.pages.dev/example" required>
+<label for="r">What is wrong?</label><textarea id="r" maxlength="600" placeholder="For example: this is a fake bank login page." required></textarea>
+<button type="submit">Send report</button><p class="err" id="err" role="alert"></p><p class="hint ok" id="ok" role="status"></p></form></main><footer><a href="/about">About</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p></footer>
+<script src="/assets/app.js"></script><script>
+const q=new URLSearchParams(location.search).get('t');if(q)$('t').value=location.host+q;
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const r=await api('/api/report',{target:$('t').value,reason:$('r').value});
+if(!r.ok){$('err').textContent=r.d.error;return}$('ok').textContent='Thank you. We will review this report.';$('f').reset()};</script>
+</body></html>

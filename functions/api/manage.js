@@ -1,0 +1,32 @@
+import { sha256, validUrl, cleanBio, json } from '../../lib/util.js';
+export async function onRequestPost({ request, env }) {
+  let b; try { b = await request.json(); } catch { return json({ error: 'Bad request.' }, 400); }
+  const link = b.type === 'link';
+  if (!link && b.type !== 'bio') return json({ error: 'Bad request.' }, 400);
+  const t = link ? 'links' : 'bios', col = link ? 'slug' : 'username';
+  const id = String(b.id || '').trim().toLowerCase();
+  const row = await env.DB.prepare(`SELECT * FROM ${t} WHERE ${col}=?`).bind(id).first();
+  if (!row || row.edit_key_hash !== await sha256(String(b.key || '').trim())) return json({ error: 'The name or secret key is wrong.' }, 403);
+  const origin = new URL(request.url).origin;
+  if (b.action === 'delete') { await env.DB.prepare(`DELETE FROM ${t} WHERE ${col}=?`).bind(id).run(); return json({ ok: true }); }
+  if (b.action === 'get') {
+    const { edit_key_hash, ...pub } = row;
+    if (!link) pub.links = JSON.parse(row.links_json || '[]');
+    return json(pub);
+  }
+  if (b.action === 'update') {
+    if (row.disabled) return json({ error: 'This was removed for breaking the rules and cannot be changed.' }, 403);
+    if (link) {
+      const url = validUrl(b.data && b.data.url, origin);
+      if (!url) return json({ error: 'Enter a valid http:// or https:// link.' }, 400);
+      await env.DB.prepare('UPDATE links SET url=? WHERE slug=?').bind(url, id).run();
+    } else {
+      const c = cleanBio(b.data || {}, origin);
+      if (c.error) return json({ error: c.error }, 400);
+      await env.DB.prepare('UPDATE bios SET display_name=?,bio=?,avatar=?,theme=?,links_json=?,updated_at=? WHERE username=?')
+        .bind(c.name, c.bio, c.avatar, c.theme, JSON.stringify(c.links), Date.now(), id).run();
+    }
+    return json({ ok: true });
+  }
+  return json({ error: 'Bad request.' }, 400);
+}

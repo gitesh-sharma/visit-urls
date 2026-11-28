@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create a link-in-bio page – Visit URLs</title><meta name="description" content="Create a link-in-bio page">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header><a class="logo" href="/"><i>v</i>visit-urls</a><nav><a href="/create-bio">Link in bio</a><a href="/manage">Manage</a></nav></header>
+<main class="page"><h1 id="h">Make your link-in-bio page</h1>
+<p class="sub">One page for all your links. Free, no sign-up. You get a secret key to edit it later.</p>
+<form id="f">
+<div id="kb" hidden><label for="k">Secret key (needed to save changes)</label><input id="k" autocomplete="off"><div class="actions"><button type="button" id="load">Load my page</button></div></div>
+<label for="u">Page name</label><div class="pre"><span>visit-urls.pages.dev/p/</span><input id="u" maxlength="20" required autocomplete="off" placeholder="yourname"></div><p class="hint" id="uh"></p>
+<div class="row"><div><label for="n">Display name</label><input id="n" maxlength="50" required></div><div><label for="a">Avatar emoji</label><input id="a" maxlength="4" value="🙂"></div></div>
+<label for="b">Short bio (optional)</label><input id="b" maxlength="200">
+<label for="t">Colour theme</label><select id="t"><option value="ocean">Ocean</option><option value="sunset">Sunset</option><option value="forest">Forest</option><option value="night">Night</option><option value="paper">Paper</option></select>
+<label>Your links (up to 20)</label><div id="ls"></div>
+<div class="actions"><button type="button" class="ghost" id="add">Add another link</button></div>
+<button id="go" type="submit">Create my page</button><p class="err" id="err" role="alert"></p></form>
+<section class="result box" id="res" hidden><p class="short" id="short"></p>
+<div class="actions"><button id="cp" type="button">Copy</button><a href="#" id="op" target="_blank" rel="noopener"><button class="ghost" type="button">Open page</button></a></div>
+<div class="key" id="kk">Your secret key: <code id="key"></code><br>Save it now. You need it to edit or delete this page, and we cannot recover it.</div></section></main><footer><a href="/about">About</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p></footer>
+<script src="/assets/app.js"></script><script>
+const ed=new URLSearchParams(location.search).get('edit'),ls=$('ls');
+function row(t='',u=''){const d=document.createElement('div');d.className='lr';d.innerHTML='<input placeholder="Title" maxlength="40" aria-label="Link title"><input type="url" placeholder="https://..." aria-label="Link address"><button type="button" class="ghost">Remove</button>';
+d.children[0].value=t;d.children[1].value=u;d.children[2].onclick=()=>d.remove();ls.append(d)}
+$('add').onclick=()=>{if(ls.children.length<20)row()};row();
+const links=()=>[...ls.children].map(d=>({title:d.children[0].value,url:d.children[1].value})).filter(l=>l.title||l.url);
+$('u').onblur=async()=>{if(ed)return;const v=$('u').value.trim().toLowerCase();if(!v)return;
+const d=await fetch('/api/check?type=username&v='+encodeURIComponent(v)).then(r=>r.json()).catch(()=>null);if(!d)return;
+$('uh').textContent=d.available?'Available':d.reason;$('uh').className='hint'+(d.available?' ok':'')};
+async function load(){$('err').textContent='';const r=await api('/api/manage',{type:'bio',id:ed,key:$('k').value,action:'get'});
+if(!r.ok){$('err').textContent=r.d.error;return}const d=r.d;$('n').value=d.display_name;$('a').value=d.avatar;$('b').value=d.bio||'';$('t').value=d.theme;
+ls.innerHTML='';d.links.forEach(l=>row(l.title,l.url));store('vu_bio_keys',ed,$('k').value.trim())}
+if(ed){$('h').textContent='Edit your page';$('u').value=ed;$('u').readOnly=true;$('kb').hidden=false;$('go').textContent='Save changes';$('k').value=store('vu_bio_keys',ed);$('load').onclick=load;if($('k').value)load()}
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('go').disabled=true;
+const data={display_name:$('n').value,bio:$('b').value,avatar:$('a').value,theme:$('t').value,links:links()};
+const r=ed?await api('/api/manage',{type:'bio',id:ed,key:$('k').value,action:'update',data}):await api('/api/bio',{username:$('u').value.trim().toLowerCase(),...data});
+$('go').disabled=false;if(!r.ok){$('err').textContent=r.d.error;return}
+const user=ed||r.d.username,url=location.origin+'/p/'+user;$('short').textContent=url;$('op').href=url;$('res').hidden=false;
+$('kk').hidden=!!ed;if(!ed){$('key').textContent=r.d.key;store('vu_bio_keys',user,r.d.key)}
+$('cp').onclick=()=>copy($('cp'),url);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})};</script>
+</body></html>

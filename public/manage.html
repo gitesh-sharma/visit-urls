@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage a link or page – Visit URLs</title><meta name="description" content="Manage a link or page">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Hind:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css"></head><body>
+<header><a class="logo" href="/"><i>v</i>visit-urls</a><nav><a href="/create-bio">Link in bio</a><a href="/manage">Manage</a></nav></header>
+<main class="page"><h1>Manage your link or page</h1>
+<p class="sub">Enter the name and the secret key you saved when you created it.</p>
+<form id="f"><label for="ty">What is it?</label><select id="ty"><option value="link">Short link</option><option value="bio">Link-in-bio page</option></select>
+<label for="i">Name</label><input id="i" required maxlength="30" autocomplete="off" placeholder="blue-tiger">
+<label for="k">Secret key</label><input id="k" required autocomplete="off">
+<button type="submit">Open</button><p class="err" id="err" role="alert"></p></form>
+<section class="result box" id="box" hidden>
+<p class="short" id="ttl"></p><p class="hint" id="stats"></p>
+<div id="le"><label for="u">Destination link</label><input id="u" type="url"><div class="actions"><button type="button" id="save">Save change</button></div></div>
+<div id="be" hidden><div class="actions"><a id="ed" href="#"><button type="button">Edit this page</button></a></div></div>
+<div class="actions"><button type="button" class="ghost" id="del">Delete</button></div><p class="hint" id="msg" role="status"></p></section></main><footer><a href="/about">About</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p></footer>
+<script src="/assets/app.js"></script><script>
+const ty=()=>$('ty').value, KS=()=>ty()==='link'?'vu_keys':'vu_bio_keys';
+const fill=()=>{const k=store(KS(),$('i').value.trim().toLowerCase());if(k)$('k').value=k};
+$('i').onblur=fill;$('ty').onchange=fill;
+const call=(action,data)=>api('/api/manage',{type:ty(),id:$('i').value,key:$('k').value,action,data});
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('msg').textContent='';const r=await call('get');
+if(!r.ok){$('err').textContent=r.d.error;$('box').hidden=true;return}
+const d=r.d,l=ty()==='link';$('box').hidden=false;$('le').hidden=!l;$('be').hidden=l;
+$('ttl').textContent=location.host+(l?'/':'/p/')+$('i').value.trim().toLowerCase();
+$('stats').textContent=l?d.clicks+' clicks'+(d.expires_at?' · expires '+new Date(d.expires_at).toLocaleDateString():'')+(d.disabled?' · removed for breaking the rules':''):d.views+' views · '+d.links.length+' links'+(d.disabled?' · removed for breaking the rules':'');
+if(l)$('u').value=d.url;else $('ed').href='/create-bio?edit='+encodeURIComponent($('i').value.trim().toLowerCase());
+store(KS(),$('i').value.trim().toLowerCase(),$('k').value.trim())};
+$('save').onclick=async()=>{const r=await call('update',{url:$('u').value});$('msg').textContent=r.ok?'Saved.':r.d.error};
+$('del').onclick=async()=>{if(!confirm('Delete this permanently? This cannot be undone.'))return;const r=await call('delete');
+if(r.ok){$('box').hidden=true;$('f').reset()}else $('msg').textContent=r.d.error};</script>
+</body></html>

@@ -1,0 +1,4 @@
+const $=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,d:await r.json().catch(()=>({error:'Something went wrong.'}))})).catch(()=>({ok:false,d:{error:'No connection. Check your internet and try again.'}}));
+const store=(k,id,v)=>{try{const o=JSON.parse(localStorage.getItem(k)||'{}');if(v===undefined)return o[id]||'';o[id]=v;localStorage.setItem(k,JSON.stringify(o))}catch{return ''}};
+const copy=async(b,t)=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy',1800)};
