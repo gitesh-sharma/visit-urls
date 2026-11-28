@@ -2,7 +2,7 @@ import { esc, THEMES } from '../../lib/util.js';
 import { ICONS, SOCIALS } from '../../lib/icons.js';
 import { qrSvg } from '../../lib/qr.js';
 
-const H = { 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+const H = { 'content-type': 'text/html;charset=utf-8', 'content-security-policy': "default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
 const COMPANY = 'https://gitesh-sharma.github.io/en/org/index.html';
 
 export async function onRequestGet({ request, params, env, waitUntil }) {
@@ -20,12 +20,13 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   const qc = r.qr_center || 'logo';
   const center = qc === 'none' ? null : (qc === 'photo' && r.has_img ? { href: `/api/avatar/${encodeURIComponent(u)}?v=${r.updated_at}`, round: true } : { href: '/favicon.svg' });
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>${esc(r.display_name)}</title><style>
+@font-face{font-family:Newsreader;font-weight:700;font-display:swap;src:url(/assets/fonts/newsreader-latin-700-normal.woff2) format('woff2')}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:${bg};color:${fg};font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 18px 28px}
 .top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .tb{width:44px;height:44px;border:0;border-radius:50%;background:rgba(128,128,128,.22);color:inherit;display:grid;place-items:center;cursor:pointer;text-decoration:none}.tb:hover{background:rgba(128,128,128,.34)}.tb:focus-visible{outline:3px solid ${fg};outline-offset:2px}
 .tb img{width:28px;height:28px;border-radius:8px}.tb svg{width:22px;height:22px}
 main{width:100%;max-width:520px;text-align:center}.av{display:block;object-fit:cover;font-size:56px;width:96px;height:96px;line-height:96px;border-radius:50%;background:${ac};margin:0 auto 14px;color:${on}}
-h1{margin:0 0 6px;font-size:26px}p{margin:0 0 20px;opacity:.85}.soc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 24px}
+h1{margin:0 0 6px;font-size:32px;line-height:1.15;font-family:Newsreader,Georgia,'Times New Roman',serif;font-weight:700}p{margin:0 0 20px;opacity:.85}.soc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 24px}
 .s{width:46px;height:46px;border-radius:50%;background:${ac};color:${on};display:grid;place-items:center}.s svg{width:22px;height:22px}.s:focus-visible,.b:focus-visible{outline:3px solid ${fg};outline-offset:2px}
 .b{display:block;background:${ac};color:${on};text-decoration:none;font-weight:600;padding:15px 18px;border-radius:14px;margin-bottom:12px;word-break:break-word}.b:hover{filter:brightness(1.1)}
 footer{margin-top:30px;font-size:14px;opacity:.8;text-align:center}footer a{color:inherit;margin:0 8px}footer .pw{margin:10px 0 0}footer .pw a{margin:0;font-weight:600}

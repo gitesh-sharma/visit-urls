@@ -55,7 +55,7 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 ## Tech
 - Cloudflare **Pages** (static files in `public/`) plus **Pages Functions** (`functions/`)
 - Cloudflare **D1** database `visit-urls-db`, binding `DB`
-- Icons: Simple Icons (CC0) and Font Awesome Free brands (CC BY 4.0). Fonts: Bricolage Grotesque and Hind (Google Fonts).
+- Icons: Simple Icons (CC0) and Font Awesome Free brands (CC BY 4.0). Fonts (self-hosted in `public/assets/fonts/`, SIL Open Font License, no Google Fonts requests): Newsreader for headings and Hind for text.
 
 ## Project structure
 ```
@@ -105,6 +105,7 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** Bio page: logo button, Share button, automatic desktop QR code. New `/qr` generator page. "Powered by Sharmaji Technology Media" footer. `qr` reserved.
 - **2026-11-28** QR centre image: site logo by default, own photo, or blank (`/qr`, create-bio, bio pages). Added `qr_center` column. README rewritten.
 
+- **2026-11-28** Fonts: headings now use the serif Newsreader (closest free match to Claude's serif look), body stays Hind. Fonts are self-hosted, so pages make no requests to Google Fonts and the bio page CSP allows `font-src 'self'`.
 - **2026-11-28** Phase 3: Turnstile, D1 rate limits, URL hardening (no shortener chains, IPs, `user@` links), optional Safe Browsing, same-origin check, `/api/health`, privacy page update. New `ratelimit` table.
 
 > Rule for this project: update this README (features, structure, changelog) with every change.
