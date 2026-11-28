@@ -21,6 +21,7 @@
 <div class="actions"><button type="button" class="ghost" id="adds">Add a social icon</button></div>
 <label>Your links (up to 20)</label><div id="ls"></div>
 <div class="actions"><button type="button" class="ghost" id="add">Add another link</button></div>
+<div id="ts"></div>
 <button id="go" type="submit">Create my page</button><p class="err" id="err" role="alert"></p></form>
 <section class="result box" id="res" hidden><p class="short" id="short"></p>
 <div class="actions"><button id="cp" type="button">Copy</button><a href="#" id="op" target="_blank" rel="noopener"><button class="ghost" type="button">Open page</button></a></div>
@@ -56,10 +57,11 @@ if(m==='photo'){if(photo)src=photo;else if(hasPhoto)src='/api/avatar/'+encodeURI
 let im=null;if(src){try{im=await loadImg(src)}catch{}}drawQR($('qrc'),url,180,{css:180,center:im,round})}
 $('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('go').disabled=true;
 const data={display_name:$('n').value,bio:$('b').value,avatar:$('a').value,theme:$('t').value,links:links(),socials:socials(),photo,remove_photo:rmPhoto,qr_center:$('qc').value};
-const r=ed?await api('/api/manage',{type:'bio',id:ed,key:$('k').value,action:'update',data}):await api('/api/bio',{username:$('u').value.trim().toLowerCase(),...data});
+const r=ed?await api('/api/manage',{type:'bio',id:ed,key:$('k').value,action:'update',data}):await api('/api/bio',{username:$('u').value.trim().toLowerCase(),...data,ts:await tsToken()});
 $('go').disabled=false;if(!r.ok){$('err').textContent=r.d.error;return}
 const user=ed||r.d.username,url=location.origin+'/p/'+user;$('short').textContent=url;$('op').href=url;$('res').hidden=false;
 $('kk').hidden=!!ed;if(!ed){$('key').textContent=r.d.key;store('vu_bio_keys',user,r.d.key)}
 $('cp').onclick=()=>copy($('cp'),url);qrDraw(url);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})};
 </script>
+<script src="/assets/ts.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" async defer></script>
 </body></html>

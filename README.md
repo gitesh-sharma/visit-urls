@@ -36,6 +36,22 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 - `/qr` downloads PNG and SVG.
 - Library: `qrcode-generator` (MIT), vendored in `lib/qrcode.js` and `public/assets/qr.js`.
 
+## Abuse protection (Phase 3)
+- **Cloudflare Turnstile** on creating a short link, creating a bio page and sending a report (invisible unless Cloudflare needs a check). Server side: `verifyTurnstile` in `lib/guard.js`.
+- **Per-IP rate limits** stored in D1 (`ratelimit` table, only a one-way hash of the IP, auto-cleaned): 30 links/day, 10 bio pages/day, 10 reports/day, 40 manage attempts/hour (stops secret-key guessing). Responds with HTTP 429.
+- **Safer links:** other URL shorteners (bit.ly, tinyurl, t.co and more), raw IP addresses, `localhost` and links with a `user@` part are rejected, which stops redirect chains and look-alike tricks.
+- **Google Safe Browsing** check on new and edited links, switched on only when the secret `SAFE_BROWSING_KEY` exists.
+- **Same-origin check** on all POST APIs.
+- `GET /api/health` shows `true/false` for `db`, `turnstile` and `safeBrowsing` (no secrets).
+- Moderation without login: read the `reports` table in D1, then set `disabled=1` on the link or bio, or add a domain to `blocked_domains`.
+
+## Secrets and variables (Pages project, not in the repo)
+| Name | Needed | Purpose |
+|---|---|---|
+| `TURNSTILE_SECRET` | yes (already set) | Turnstile server check. Widget site key is public, in `public/assets/ts.js`. |
+| `SAFE_BROWSING_KEY` | optional | Google Safe Browsing Lookup API key. |
+| `KEY_SALT` | optional | Extra salt for the IP hash. |
+
 ## Tech
 - Cloudflare **Pages** (static files in `public/`) plus **Pages Functions** (`functions/`)
 - Cloudflare **D1** database `visit-urls-db`, binding `DB`
@@ -49,12 +65,12 @@ public/                  static site (Pages build output)
   qr.html                QR generator
   manage.html  report.html  about.html  terms.html  privacy.html  404.html
   favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png site.webmanifest
-  assets/ style.css (dark neon theme)  app.js  qr.js  share.js
+  assets/ style.css (dark neon theme)  app.js  qr.js  share.js  ts.js (Turnstile)
 functions/
   [slug].js              short-link redirect (falls through to static pages)
   p/[username].js        server-rendered bio page
-  api/ shorten.js bio.js manage.js check.js report.js avatar/[username].js
-lib/  util.js (validation, themes, helpers)  icons.js  qr.js  qrcode.js
+  api/ shorten.js bio.js manage.js check.js report.js health.js avatar/[username].js
+lib/  util.js (validation, themes, helpers)  guard.js (Turnstile, rate limit, Safe Browsing)  icons.js  qr.js  qrcode.js
 schema.sql  wrangler.toml
 ```
 
@@ -68,7 +84,7 @@ schema.sql  wrangler.toml
 
 ### Upgrading an existing database
 New columns are added with `ALTER TABLE` (see the bottom of `schema.sql`). Already applied on the live database:
-`avatar_img`, `socials_json`, `qr_center`.
+`avatar_img`, `socials_json`, `qr_center`, and the `ratelimit` table.
 
 ## Reserved names
 Short names and usernames cannot be: `qr api p manage create-bio assets admin login terms privacy report about contact` and a few file names (see `RESERVED` in `lib/util.js`).
@@ -77,7 +93,7 @@ Short names and usernames cannot be: `qr api p manage create-bio assets admin lo
 Pages Functions about 100k requests/day (each redirect and bio view counts); D1 about 100k writes/day (click and view counters use writes).
 
 ## Not built yet
-- Phase 3 abuse protection: Turnstile, rate limiting, Google Safe Browsing check. **Until then anyone can script unlimited links and pages.**
+- Safe Browsing stays off until `SAFE_BROWSING_KEY` is added.
 - Live preview in the bio builder; per-link click counts on bio pages.
 
 ## Changelog
@@ -88,5 +104,7 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** Favicon set (ico, svg, apple-touch-icon, 192/512 PNG, web manifest); site logo now matches the favicon.
 - **2026-11-28** Bio page: logo button, Share button, automatic desktop QR code. New `/qr` generator page. "Powered by Sharmaji Technology Media" footer. `qr` reserved.
 - **2026-11-28** QR centre image: site logo by default, own photo, or blank (`/qr`, create-bio, bio pages). Added `qr_center` column. README rewritten.
+
+- **2026-11-28** Phase 3: Turnstile, D1 rate limits, URL hardening (no shortener chains, IPs, `user@` links), optional Safe Browsing, same-origin check, `/api/health`, privacy page update. New `ratelimit` table.
 
 > Rule for this project: update this README (features, structure, changelog) with every change.

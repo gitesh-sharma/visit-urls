@@ -32,6 +32,7 @@
         <select id="days"><option value="0">Never</option><option value="1">In 1 day</option><option value="7">In 7 days</option><option value="30">In 30 days</option></select>
       </div>
     </div>
+    <div id="ts"></div>
     <button id="go" type="submit">Shorten link</button>
     <p class="err" id="err" role="alert"></p>
   </form>
@@ -53,7 +54,7 @@ const $=id=>document.getElementById(id);
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='';$('go').disabled=true;
   try{
-    const r=await fetch('/api/shorten',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('url').value,slug:$('slug').value,days:$('days').value})});
+    const r=await fetch('/api/shorten',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('url').value,slug:$('slug').value,days:$('days').value,ts:await tsToken()})});
     const d=await r.json();
     if(!r.ok){$('err').textContent=d.error||'Something went wrong.';return}
     $('short').textContent=d.short;$('key').textContent=d.key;$('open').href=d.short;$('res').hidden=false;loadImg('/icon-192.png').then(im=>drawQR($('qrc'),d.short,180,{css:180,center:im})).catch(()=>drawQR($('qrc'),d.short,180,{css:180}));
@@ -67,5 +68,6 @@ $('copy').addEventListener('click',async()=>{
   setTimeout(()=>$('copy').textContent='Copy link',1800);
 });
 </script>
+<script src="/assets/ts.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" async defer></script>
 </body>
 </html>

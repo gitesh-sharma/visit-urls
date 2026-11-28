@@ -1,12 +1,17 @@
 import { randomSlug, validSlug, validUrl, sha256, randomKey, json } from '../../lib/util.js';
+import { sameOrigin, ipOf, verifyTurnstile, limit, unsafeUrls } from '../../lib/guard.js';
 
 export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ error: 'Bad request.' }, 400); }
 
+  if (!sameOrigin(request)) return json({ error: 'Bad request.' }, 403);
+  if (!(await verifyTurnstile(env, b.ts, ipOf(request)))) return json({ error: 'Verification failed. Refresh the page and try again.' }, 403);
+  if (!(await limit(env, request, 'link', 30, 86400))) return json({ error: 'Too many links from your network today. Please try again tomorrow.' }, 429);
   const origin = new URL(request.url).origin;
   const url = validUrl(b.url, origin);
-  if (!url) return json({ error: 'Enter a valid link starting with http:// or https://' }, 400);
+  if (!url) return json({ error: 'Enter a valid link starting with http:// or https://. Other short links, IP addresses and links with a username in them are not allowed.' }, 400);
+  if (await unsafeUrls(env, [url])) return json({ error: 'This link was flagged as unsafe and cannot be shortened.' }, 400);
 
   const host = new URL(url).hostname.replace(/^www\./, '');
   const blocked = await env.DB.prepare('SELECT 1 FROM blocked_domains WHERE domain = ?').bind(host).first();
