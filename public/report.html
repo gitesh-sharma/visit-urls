@@ -10,7 +10,7 @@
 <form id="f"><label for="t">Link or page address</label><input id="t" maxlength="300" placeholder="visit-urls.pages.dev/example" required>
 <label for="r">What is wrong?</label><textarea id="r" maxlength="600" placeholder="For example: this is a fake bank login page." required></textarea>
 <div id="ts"></div>
-<button type="submit">Send report</button><p class="err" id="err" role="alert"></p><p class="hint ok" id="ok" role="status"></p></form></main><footer><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Rules and terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p><p class="pw">Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></footer>
+<button type="submit">Send report</button><p class="err" id="err" role="alert"></p><p class="hint ok" id="ok" role="status"></p></form></main><footer><div class="fw"><nav class="fl" aria-label="Footer"><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Rules</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a></nav><div class="ft"><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p><p>Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></div></div></footer>
 <script src="/assets/app.js"></script><script>
 const q=new URLSearchParams(location.search).get('t');if(q)$('t').value=location.host+q;
 $('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const r=await api('/api/report',{target:$('t').value,reason:$('r').value,ts:await tsToken()});

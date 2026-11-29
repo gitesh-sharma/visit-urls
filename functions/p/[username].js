@@ -29,14 +29,14 @@ main{width:100%;max-width:520px;text-align:center}.av{display:block;object-fit:c
 h1{margin:0 0 6px;font-size:32px;line-height:1.15;font-family:Newsreader,Georgia,'Times New Roman',serif;font-weight:700}p{margin:0 0 20px;opacity:.85}.soc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 24px}
 .s{width:46px;height:46px;border-radius:50%;background:${ac};color:${on};display:grid;place-items:center}.s svg{width:22px;height:22px}.s:focus-visible,.b:focus-visible{outline:3px solid ${fg};outline-offset:2px}
 .b{display:block;background:${ac};color:${on};text-decoration:none;font-weight:600;padding:15px 18px;border-radius:14px;margin-bottom:12px;word-break:break-word}.b:hover{filter:brightness(1.1)}
-footer{margin-top:30px;font-size:14px;opacity:.8;text-align:center}footer a{color:inherit;margin:0 8px}footer .pw{margin:10px 0 0}footer .pw a{margin:0;font-weight:600}
-.qr{position:fixed;right:20px;bottom:20px;width:150px;background:#fff;color:#111;border-radius:16px;padding:10px 10px 8px;text-align:center;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.25)}.qr svg{display:block;width:100%;height:auto;margin-top:6px;border-radius:6px}
-@media(max-width:900px),(hover:none){.qr{display:none}}
+footer{margin-top:26px;font-size:14px;font-weight:400;opacity:.8;text-align:center}footer a{color:inherit;margin:0 8px;font-weight:400;text-decoration:none}footer a:hover{opacity:.7}footer a:focus-visible{outline:3px solid ${fg};outline-offset:2px;border-radius:4px}footer .pw{margin:10px 0 0;font-size:inherit;font-weight:400}footer .pw a{margin:0}
+.qr{display:none;background:#fff;color:#111;border-radius:16px;padding:10px 10px 8px;text-align:center;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.25)}.qr svg{display:block;width:100%;height:auto;margin-top:6px;border-radius:6px}
+@media(min-width:901px) and (hover:hover){.qr{display:block;position:fixed;right:20px;bottom:20px;width:150px}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:all .2s;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style></head><body>
 <div class="top"><a class="tb" href="/" aria-label="Visit URLs home"><img src="/favicon.svg" alt=""></a><button class="tb" id="sh" type="button" aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
 <main>${av}<h1>${esc(r.display_name)}</h1><p>${esc(r.bio)}</p>${soc ? `<div class="soc">${soc}</div>` : ''}${links}</main>
+<aside class="qr" aria-label="QR code for this page"><span>View on mobile</span>${qrSvg(pageUrl, { center })}</aside>
 <footer><a href="/create-bio">Make your own page</a><a href="/report?t=${encodeURIComponent('/p/' + u)}">Report</a><p class="pw">Powered by <a href="${COMPANY}">Sharmaji Technology Media</a></p></footer>
-<aside class="qr" aria-label="Scan to open this page on your phone"><span>View on mobile</span>${qrSvg(pageUrl, { center })}</aside>
 <div id="toast" role="status" aria-live="polite"></div><script src="/assets/share.js"></script></body></html>`, { headers: H });
 }

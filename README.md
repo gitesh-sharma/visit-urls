@@ -26,7 +26,7 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 - **Profile photo upload:** cropped and compressed on the user's device to a 256 px JPEG (about 20-40 KB), stored in D1 and served from `/api/avatar/username`. No R2 needed. Falls back to an emoji avatar.
 - **Social icons:** 15 real brand icons (Instagram, YouTube, Facebook, X, WhatsApp, Telegram, LinkedIn, GitHub, TikTok, Snapchat, Pinterest, Threads, Discord, Spotify, Twitch). Users type a username or a full link.
 - Top-left: site logo (links to home). Top-right: **Share** button (Web Share API, falls back to copy link).
-- Bottom-right on desktop: automatic **"View on mobile" QR code** for the page.
+- Automatic **"View on mobile" QR code** card, fixed bottom-right on desktop only (hidden on phones and tablets).
 - Pages are rendered on the server, HTML-escaped, with a strict Content-Security-Policy and `noindex`.
 
 ### QR codes
@@ -106,6 +106,8 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** QR centre image: site logo by default, own photo, or blank (`/qr`, create-bio, bio pages). Added `qr_center` column. README rewritten.
 
 - **2026-11-28** Fonts: headings now use the serif Newsreader (closest free match to Claude's serif look), body stays Hind. Fonts are self-hosted, so pages make no requests to Google Fonts and the bio page CSP allows `font-src 'self'`.
+- **2026-11-29** Bio page footer: "Powered by" line matches the other footer text (normal weight, no underline); footer links have no underline. QR stays desktop-only.
+- **2026-11-29** Main site footer redesigned and made responsive: centred and stacked on phones (links never split mid-label, "Rules and terms" shortened to "Rules"), two-column on desktop (notes left, links right), calmer link colours, no bold or underline.
 - **2026-11-28** Phase 3: Turnstile, D1 rate limits, URL hardening (no shortener chains, IPs, `user@` links), optional Safe Browsing, same-origin check, `/api/health`, privacy page update. New `ratelimit` table.
 
 > Rule for this project: update this README (features, structure, changelog) with every change.
