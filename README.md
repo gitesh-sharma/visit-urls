@@ -30,6 +30,8 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 - Pages are rendered on the server, HTML-escaped, with a strict Content-Security-Policy and `noindex`.
 
 ### Manage QR codes with the same secret key
+The `/manage` dropdown has four choices: Short link, QR code of a short link, Link-in-bio page, QR code of a link-in-bio page. The two QR choices open a QR-only view (no URL editor, no delete button).
+
 `/manage` shows a QR section for both short links and bio pages. For a **short link** the owner can change the centre image (site logo, own photo, blank) and the QR colours, save them, and download PNG/SVG. The saved QR is also public at `/api/qr/<slug>.svg` (inline SVG, logo or photo embedded). For a **bio page** the owner can change the centre option (logo, profile photo, blank). Colours are checked server-side (darker code on a lighter background, contrast at least 3:1). Settings are stored in `links.qr_json` / `links.qr_img` and `bios.qr_center`.
 
 ### QR codes
@@ -38,6 +40,12 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 - A centre image forces error-correction level H so the code still scans. Colour contrast is checked on `/qr`.
 - `/qr` downloads PNG and SVG.
 - Library: `qrcode-generator` (MIT), vendored in `lib/qrcode.js` and `public/assets/qr.js`.
+
+## SEO and Google search
+- `public/robots.txt` (allows everything except `/api/`, points to the sitemap) and `public/sitemap.xml` (home, create-bio, qr, about, terms, privacy).
+- Every public page has a unique title and description, a canonical link, Open Graph and Twitter tags, and the share image `public/og-image.png`. The home page also has WebApplication JSON-LD.
+- `/manage`, `/report`, `/404` and all `/p/username` bio pages are `noindex`. Short links are redirects and are not indexed.
+- **Get it into Google:** (1) open Google Search Console, choose "URL prefix" and enter `https://visit-urls.pages.dev/` (a "Domain" property needs DNS, which a pages.dev site does not have); (2) verify with the HTML tag method: paste the `<meta name="google-site-verification" ...>` tag into the `<head>` of `public/index.html` and deploy, or upload the HTML file Google gives you into `public/`; (3) Sitemaps: submit `sitemap.xml`; (4) URL Inspection: paste each main page and click "Request indexing"; (5) wait days to weeks and check with the search `site:visit-urls.pages.dev`. Bing Webmaster Tools can import the site from Search Console. Links from your other sites help Google find and trust the pages.
 
 ## Abuse protection (Phase 3)
 - **Cloudflare Turnstile** on creating a short link, creating a bio page and sending a report (invisible unless Cloudflare needs a check). Server side: `verifyTurnstile` in `lib/guard.js`.
@@ -64,6 +72,7 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 ```
 public/                  static site (Pages build output)
   index.html             home + shortener
+  robots.txt sitemap.xml og-image.png
   create-bio.html        bio builder / editor (?edit=username)
   qr.html                QR generator
   manage.html  report.html  about.html  terms.html  privacy.html  404.html
@@ -111,6 +120,7 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** Fonts: headings now use the serif Newsreader (closest free match to Claude's serif look), body stays Hind. Fonts are self-hosted, so pages make no requests to Google Fonts and the bio page CSP allows `font-src 'self'`.
 - **2026-11-29** Bio page footer: "Powered by" line matches the other footer text (normal weight, no underline); footer links have no underline. QR stays desktop-only.
 - **2026-11-29** Main site footer redesigned and made responsive: centred and stacked on phones (links never split mid-label, "Rules and terms" shortened to "Rules"), two-column on desktop (notes left, links right), calmer link colours, no bold or underline.
+- **2026-11-29** Grammar: "terms" is lowercase inside sentences (the footer link and page title stay "Terms"). `/manage` dropdown now has "QR code of a short link" and "QR code of a link-in-bio page" (QR-only view). SEO: robots.txt, sitemap.xml, canonical and Open Graph tags, JSON-LD, share image, better titles and descriptions, noindex on manage, report and 404.
 - **2026-11-29** Footer link renamed "Rules" to "Terms". Terms, Privacy and About pages rewritten to match the current features (QR codes and centre images, profile photos, social icons, share, Turnstile, rate limits, Safe Browsing, secret key, public vs private data). Manage page now also manages QR codes with the same secret key; new public `/api/qr/<slug>.svg`; new columns `links.qr_json`, `links.qr_img`.
 - **2026-11-29** Header: links are a hamburger menu on phones (dropdown panel, closes on outside tap or Esc, works without JS as an inline row) and stay inline on desktop. Footer: fixed oversized gaps (a header `nav a` rule was also hitting the footer links), tighter link spacing, one line on desktop.
 - **2026-11-28** Phase 3: Turnstile, D1 rate limits, URL hardening (no shortener chains, IPs, `user@` links), optional Safe Browsing, same-origin check, `/api/health`, privacy page update. New `ratelimit` table.
