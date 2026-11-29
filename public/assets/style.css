@@ -60,9 +60,12 @@ footer{margin-top:56px;padding-top:8px;padding-bottom:44px;color:var(--mute);fon
 .fl a{color:var(--mute);font-size:13.5px;text-decoration:none;white-space:nowrap;padding:6px 0}
 footer p{margin:0 0 3px;font-size:13.5px}footer p a{color:var(--ink);text-decoration:none;font-weight:400}
 footer a:hover{color:var(--neon)}footer a:focus-visible{outline:3px solid var(--neon);outline-offset:3px;border-radius:4px}
-@media(min-width:760px){.fw{flex-direction:row;justify-content:space-between;align-items:flex-start;text-align:left;gap:32px}.ft{order:1}.fl{order:2;flex-wrap:nowrap;gap:0 20px}.fl a{padding:0}}
+@media(min-width:900px){.fw{flex-direction:row;justify-content:space-between;align-items:flex-start;text-align:left;gap:32px}.ft{order:1}.fl{order:2;flex-wrap:nowrap;gap:0 20px}.fl a{padding:0}}
 
 .sep{border:0;border-top:1px solid var(--line);margin:22px 0}.qh{margin:0 0 12px}
 .qgrid{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}.qgrid .qrc{margin:0}
 .copyline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.copyline button{margin:0;padding:6px 12px;font-size:14px}
 @media(max-width:560px){.qgrid{grid-template-columns:1fr}}
+
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(min-width:900px){.ft{flex:1 1 auto;min-width:0}.fl{flex:0 0 auto;gap:0 18px}}

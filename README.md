@@ -15,6 +15,7 @@ Powered by [Sharmaji Technology Media](https://gitesh-sharma.github.io/en/org/in
 | QR code generator | `/qr` |
 | Manage (edit link or page, QR code, delete, stats) with one secret key | `/manage` |
 | Report a link or page | `/report` |
+| Contact form | `/contact` |
 | About, Terms, Privacy | `/about`, `/terms`, `/privacy` |
 
 ### No login: how ownership works
@@ -55,6 +56,7 @@ The `/manage` dropdown has four choices: Short link, QR code of a short link, Li
 - **Google Safe Browsing** check on new and edited links, switched on only when the secret `SAFE_BROWSING_KEY` exists.
 - **Same-origin check** on all POST APIs.
 - `GET /api/health` shows `true/false` for `db`, `turnstile` and `safeBrowsing` (no secrets).
+- **Contact form** (`/contact`): topic, optional name and email, message (10 to 2000 characters). Protected by Turnstile, a hidden honeypot field and a limit of 5 messages per network per day. Messages are stored in the D1 table `messages` (`status` starts as `new`). Read them in the Cloudflare dashboard (D1, `visit-urls-db`, table `messages`) or ask Claude to list them.
 - Moderation without login: read the `reports` table in D1, then set `disabled=1` on the link or bio, or add a domain to `blocked_domains`.
 
 ## Secrets and variables (Pages project, not in the repo)
@@ -76,13 +78,13 @@ public/                  static site (Pages build output)
   robots.txt sitemap.xml og-image.png
   create-bio.html        bio builder / editor (?edit=username)
   qr.html                QR generator
-  manage.html  report.html  about.html  terms.html  privacy.html  404.html
+  contact.html  manage.html  report.html  about.html  terms.html  privacy.html  404.html
   favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png site.webmanifest
   assets/ style.css (dark neon theme)  app.js  nav.js (mobile menu)  qr.js  share.js  ts.js (Turnstile)
 functions/
   [slug].js              short-link redirect (falls through to static pages)
   p/[username].js        server-rendered bio page
-  api/ shorten.js bio.js manage.js check.js report.js health.js avatar/[username].js qr/[slug].js
+  api/ shorten.js bio.js manage.js check.js report.js contact.js health.js avatar/[username].js qr/[slug].js
 lib/  util.js (validation, themes, helpers)  logo.js (logo data URI)  guard.js (Turnstile, rate limit, Safe Browsing)  icons.js  qr.js  qrcode.js
 schema.sql  wrangler.toml
 ```
@@ -97,7 +99,7 @@ schema.sql  wrangler.toml
 
 ### Upgrading an existing database
 New columns are added with `ALTER TABLE` (see the bottom of `schema.sql`). Already applied on the live database:
-`bios.avatar_img`, `bios.socials_json`, `bios.qr_center`, `links.qr_json`, `links.qr_img`, and the `ratelimit` table.
+`bios.avatar_img`, `bios.socials_json`, `bios.qr_center`, `links.qr_json`, `links.qr_img`, and the `ratelimit` and `messages` tables.
 
 ## Reserved names
 Short names and usernames cannot be (the `/api/...` routes are separate and never clash): `qr api p manage create-bio assets admin login terms privacy report about contact` and a few file names (see `RESERVED` in `lib/util.js`).
@@ -121,6 +123,7 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** Fonts: headings now use the serif Newsreader (closest free match to Claude's serif look), body stays Hind. Fonts are self-hosted, so pages make no requests to Google Fonts and the bio page CSP allows `font-src 'self'`.
 - **2026-11-29** Bio page footer: "Powered by" line matches the other footer text (normal weight, no underline); footer links have no underline. QR stays desktop-only.
 - **2026-11-29** Main site footer redesigned and made responsive: centred and stacked on phones (links never split mid-label, "Rules and terms" shortened to "Rules"), two-column on desktop (notes left, links right), calmer link colours, no bold or underline.
+- **2026-11-29** Contact page (`/contact`) with `/api/contact`, new `messages` table, footer link, sitemap entry, and updates to About, Terms and Privacy. Footer switches to the two-column layout from 900 px wide to fit the extra link.
 - **2026-11-29** Safe Browsing key added and working (`/api/health` shows `safeBrowsing: true`). Google Search Console verification tag added to the home page.
 - **2026-11-29** Grammar: "terms" is lowercase inside sentences (the footer link and page title stay "Terms"). `/manage` dropdown now has "QR code of a short link" and "QR code of a link-in-bio page" (QR-only view). SEO: robots.txt, sitemap.xml, canonical and Open Graph tags, JSON-LD, share image, better titles and descriptions, noindex on manage, report and 404.
 - **2026-11-29** Footer link renamed "Rules" to "Terms". Terms, Privacy and About pages rewritten to match the current features (QR codes and centre images, profile photos, social icons, share, Turnstile, rate limits, Safe Browsing, secret key, public vs private data). Manage page now also manages QR codes with the same secret key; new public `/api/qr/<slug>.svg`; new columns `links.qr_json`, `links.qr_img`.

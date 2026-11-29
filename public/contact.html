@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Visit URLs: Questions, Feedback and Support</title><meta name="description" content="Contact Visit URLs with a question, feedback or a problem with a link or page. No account needed.">
+<link rel="canonical" href="https://visit-urls.pages.dev/contact">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Visit URLs"><meta property="og:title" content="Contact Visit URLs: Questions, Feedback and Support"><meta property="og:description" content="Contact Visit URLs with a question, feedback or a problem with a link or page. No account needed."><meta property="og:url" content="https://visit-urls.pages.dev/contact"><meta property="og:image" content="https://visit-urls.pages.dev/og-image.png"><meta property="og:image:alt" content="Visit URLs: free short links, link-in-bio pages and QR codes"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#07090f"><meta name="msapplication-TileColor" content="#07090f">
+<link rel="preload" href="/assets/fonts/newsreader-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css"><script>document.documentElement.classList.add("js")</script><script src="/assets/nav.js" defer></script>
+</head><body>
+<header><a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30">visit-urls</a><button class="mt" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button><nav class="mn" id="mn" aria-label="Main"><a href="/create-bio">Link in bio</a><a href="/qr">QR code</a><a href="/manage">Manage</a></nav></header>
+<main class="page">
+<h1>Contact us</h1>
+<p class="sub">Have a question, an idea or a problem? Send us a message. You do not need an account.</p>
+<form id="f">
+<label for="tp">What is it about?</label>
+<select id="tp"><option>General question</option><option>Feedback or suggestion</option><option>Problem with a link or page</option><option>Business or partnership</option><option>Other</option></select>
+<div class="row"><div><label for="n">Your name (optional)</label><input id="n" maxlength="80" autocomplete="name"></div>
+<div><label for="em">Email (optional)</label><input id="em" type="email" maxlength="120" autocomplete="email" placeholder="Only if you want a reply"></div></div>
+<label for="m">Your message</label>
+<textarea id="m" required minlength="10" maxlength="2000" placeholder="Tell us what you need. If it is about a link or page, include its address."></textarea>
+<div class="hp" aria-hidden="true"><label for="hp">Leave this field empty</label><input id="hp" tabindex="-1" autocomplete="off"></div>
+<div id="ts"></div>
+<button id="go" type="submit">Send message</button>
+<p class="err" id="err" role="alert"></p><p class="hint ok" id="ok" role="status"></p>
+</form>
+<h2>Before you write</h2>
+<ul>
+<li><b>Lost your secret key?</b> We cannot recover it, because we only keep a scrambled copy. See our <a href="/terms">terms</a>.</li>
+<li><b>Found a harmful link or page?</b> Please use the <a href="/report">report form</a>. It is the fastest way to get it removed.</li>
+<li><b>Want to change or delete your own link, page or QR code?</b> Use <a href="/manage">Manage</a> with your secret key.</li>
+</ul>
+<p>We only use your name and email to answer your message. Read more on our <a href="/privacy">privacy</a> page.</p>
+</main><footer><div class="fw"><nav class="fl" aria-label="Footer"><a href="/about">About</a><a href="/contact">Contact</a><a href="/qr">QR code</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a></nav><div class="ft"><p>Links and pages that break our <a href="/terms">terms</a> are removed.</p><p>Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></div></div></footer>
+
+<script src="/assets/app.js"></script>
+<script>
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('ok').textContent='';$('go').disabled=true;
+const r=await api('/api/contact',{topic:$('tp').value,name:$('n').value,email:$('em').value,message:$('m').value,website:$('hp').value,ts:await tsToken()});
+$('go').disabled=false;if(!r.ok){$('err').textContent=r.d.error;return}
+$('ok').textContent='Thank you. Your message has been sent.'+($('em').value?' We will reply to your email if we can.':'');$('f').reset()};
+</script>
+<script src="/assets/ts.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" async defer></script>
+</body></html>

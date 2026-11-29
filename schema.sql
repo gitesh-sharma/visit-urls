@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS bios (
 );
 CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT, reason TEXT, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS ratelimit (k TEXT PRIMARY KEY, n INTEGER, reset INTEGER);
+CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT, name TEXT, email TEXT, message TEXT, created_at INTEGER, status TEXT DEFAULT 'new');
 CREATE TABLE IF NOT EXISTS blocked_domains (domain TEXT PRIMARY KEY);
 
 -- Upgrading an older database (run once each, ignore "duplicate column" errors):
