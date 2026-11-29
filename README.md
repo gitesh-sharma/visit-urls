@@ -65,7 +65,7 @@ public/                  static site (Pages build output)
   qr.html                QR generator
   manage.html  report.html  about.html  terms.html  privacy.html  404.html
   favicon.ico favicon.svg apple-touch-icon.png icon-192.png icon-512.png site.webmanifest
-  assets/ style.css (dark neon theme)  app.js  qr.js  share.js  ts.js (Turnstile)
+  assets/ style.css (dark neon theme)  app.js  nav.js (mobile menu)  qr.js  share.js  ts.js (Turnstile)
 functions/
   [slug].js              short-link redirect (falls through to static pages)
   p/[username].js        server-rendered bio page
@@ -108,6 +108,7 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** Fonts: headings now use the serif Newsreader (closest free match to Claude's serif look), body stays Hind. Fonts are self-hosted, so pages make no requests to Google Fonts and the bio page CSP allows `font-src 'self'`.
 - **2026-11-29** Bio page footer: "Powered by" line matches the other footer text (normal weight, no underline); footer links have no underline. QR stays desktop-only.
 - **2026-11-29** Main site footer redesigned and made responsive: centred and stacked on phones (links never split mid-label, "Rules and terms" shortened to "Rules"), two-column on desktop (notes left, links right), calmer link colours, no bold or underline.
+- **2026-11-29** Header: links are a hamburger menu on phones (dropdown panel, closes on outside tap or Esc, works without JS as an inline row) and stay inline on desktop. Footer: fixed oversized gaps (a header `nav a` rule was also hitting the footer links), tighter link spacing, one line on desktop.
 - **2026-11-28** Phase 3: Turnstile, D1 rate limits, URL hardening (no shortener chains, IPs, `user@` links), optional Safe Browsing, same-origin check, `/api/health`, privacy page update. New `ratelimit` table.
 
 > Rule for this project: update this README (features, structure, changelog) with every change.
