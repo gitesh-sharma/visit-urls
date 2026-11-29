@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="/assets/style.css"><script>document.documentElement.classList.add("js")</script><script src="/assets/nav.js" defer></script>
 </head><body>
 <header><a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30">visit-urls</a><button class="mt" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button><nav class="mn" id="mn" aria-label="Main"><a href="/create-bio">Link in bio</a><a href="/qr">QR code</a><a href="/manage">Manage</a></nav></header>
-<main class="page"><h1>Manage your link or page</h1>
-<p class="sub">Enter the name and the secret key you saved when you created it.</p>
+<main class="page">
+<h1>Manage your link or page</h1>
+<p class="sub">Enter the name and the secret key you saved when you created it. One key lets you edit the link, the page and its QR code.</p>
 <form id="f"><label for="ty">What is it?</label><select id="ty"><option value="link">Short link</option><option value="bio">Link-in-bio page</option></select>
 <label for="i">Name</label><input id="i" required maxlength="30" autocomplete="off" placeholder="blue-tiger">
 <label for="k">Secret key</label><input id="k" required autocomplete="off">
@@ -16,20 +17,54 @@
 <p class="short" id="ttl"></p><p class="hint" id="stats"></p>
 <div id="le"><label for="u">Destination link</label><input id="u" type="url"><div class="actions"><button type="button" id="save">Save change</button></div></div>
 <div id="be" hidden><div class="actions"><a id="ed" href="#"><button type="button">Edit this page</button></a></div></div>
-<div class="actions"><button type="button" class="ghost" id="del">Delete</button></div><p class="hint" id="msg" role="status"></p></section></main><footer><div class="fw"><nav class="fl" aria-label="Footer"><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Rules</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a></nav><div class="ft"><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p><p>Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></div></div></footer>
-<script src="/assets/app.js"></script><script>
-const ty=()=>$('ty').value, KS=()=>ty()==='link'?'vu_keys':'vu_bio_keys';
-const fill=()=>{const k=store(KS(),$('i').value.trim().toLowerCase());if(k)$('k').value=k};
+<hr class="sep"><h2 class="qh">QR code</h2>
+<div class="qgrid"><canvas id="qc" class="qrc" aria-label="Your QR code"></canvas>
+<div><label for="qm">Image in the centre</label><select id="qm"></select>
+<div id="qf" hidden><label for="qfi">Upload your photo or logo</label><input id="qfi" type="file" accept="image/*"></div>
+<div id="qcol" class="row"><div><label for="fg">QR colour</label><input id="fg" type="color" value="#000000"></div><div><label for="bg">Background</label><input id="bg" type="color" value="#ffffff"></div></div></div></div>
+<div class="actions"><button type="button" id="qsave">Save QR settings</button><button type="button" class="ghost" id="qdp">Download PNG</button><button type="button" class="ghost" id="qds">Download SVG</button></div>
+<p class="hint" id="qmsg" role="status"></p>
+<div class="copyline hint" id="qurl" hidden>Public QR image: <code id="qurlv"></code><button type="button" class="ghost" id="qcopy">Copy</button></div>
+<hr class="sep"><div class="actions"><button type="button" class="ghost" id="del">Delete</button></div><p class="hint" id="msg" role="status"></p></section></main><footer><div class="fw"><nav class="fl" aria-label="Footer"><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a></nav><div class="ft"><p>Links and pages that break our <a href="/terms">Terms</a> are removed.</p><p>Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></div></div></footer>
+<script src="/assets/qr.js"></script><script src="/assets/app.js"></script><script>
+const ty=()=>$('ty').value,KS=()=>ty()==='link'?'vu_keys':'vu_bio_keys',idv=()=>$('i').value.trim().toLowerCase();
+let D=null,ph='';
+const fill=()=>{const k=store(KS(),idv());if(k)$('k').value=k};
 $('i').onblur=fill;$('ty').onchange=fill;
 const call=(action,data)=>api('/api/manage',{type:ty(),id:$('i').value,key:$('k').value,action,data});
-$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('msg').textContent='';const r=await call('get');
+const toData=u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)}));
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const qo=()=>ty()==='link'?{dark:$('fg').value,light:$('bg').value}:{dark:'#000000',light:'#ffffff'};
+async function renderQR(){const l=ty()==='link',m=$('qm').value,text=location.origin+(l?'/':'/p/')+idv();let im=null,round=false;
+try{if(m==='logo')im=await loadImg('/icon-192.png');else if(m==='photo'){if(l){if(ph){im=await loadImg(ph);round=true}}else if(D&&D.has_photo){im=await loadImg('/api/avatar/'+encodeURIComponent(idv())+'?v='+D.updated_at);round=true}else im=await loadImg('/icon-192.png')}}catch{}
+drawQR($('qc'),text,200,{...qo(),css:200,center:im,round})}
+$('qm').onchange=()=>{$('qf').hidden=!(ty()==='link'&&$('qm').value==='photo');$('qmsg').textContent='';renderQR()};
+$('fg').oninput=$('bg').oninput=renderQR;
+$('qfi').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('qmsg').textContent='';
+try{const b=await createImageBitmap(f),s=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);x.drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,256,256);ph=c.toDataURL('image/jpeg',.85);renderQR()}catch{$('qmsg').textContent='Could not read this image. Try a JPG or PNG.'}};
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('msg').textContent='';$('qmsg').textContent='';const r=await call('get');
 if(!r.ok){$('err').textContent=r.d.error;$('box').hidden=true;return}
-const d=r.d,l=ty()==='link';$('box').hidden=false;$('le').hidden=!l;$('be').hidden=l;
-$('ttl').textContent=location.host+(l?'/':'/p/')+$('i').value.trim().toLowerCase();
-$('stats').textContent=l?d.clicks+' clicks'+(d.expires_at?' · expires '+new Date(d.expires_at).toLocaleDateString():'')+(d.disabled?' · removed for breaking the rules':''):d.views+' views · '+d.links.length+' links'+(d.disabled?' · removed for breaking the rules':'');
-if(l)$('u').value=d.url;else $('ed').href='/create-bio?edit='+encodeURIComponent($('i').value.trim().toLowerCase());
-store(KS(),$('i').value.trim().toLowerCase(),$('k').value.trim())};
+const d=r.d,l=ty()==='link';D=d;$('box').hidden=false;$('le').hidden=!l;$('be').hidden=l;
+$('ttl').textContent=location.host+(l?'/':'/p/')+idv();
+$('stats').textContent=l?d.clicks+' clicks'+(d.expires_at?' · expires '+new Date(d.expires_at).toLocaleDateString():'')+(d.disabled?' · removed for breaking the terms':''):d.views+' views · '+d.links.length+' links'+(d.disabled?' · removed for breaking the terms':'');
+if(l)$('u').value=d.url;else $('ed').href='/create-bio?edit='+encodeURIComponent(idv());
+$('qm').innerHTML='<option value="logo">Visit URLs logo (default)</option><option value="photo">'+(l?'My own photo or logo':'My profile photo')+'</option><option value="none">Blank (no image)</option>';
+const q=l?(d.qr||{}):{};$('qm').value=(l?q.center:d.qr_center)||'logo';
+$('qcol').hidden=!l;$('fg').value=q.fg||'#000000';$('bg').value=q.bg||'#ffffff';ph=l?(d.qr_img||''):'';
+$('qf').hidden=!(l&&$('qm').value==='photo');$('qurl').hidden=!l;if(l)$('qurlv').textContent=location.origin+'/api/qr/'+idv()+'.svg';
+renderQR();store(KS(),idv(),$('k').value.trim())};
 $('save').onclick=async()=>{const r=await call('update',{url:$('u').value});$('msg').textContent=r.ok?'Saved.':r.d.error};
+$('qsave').onclick=async()=>{const l=ty()==='link',m=$('qm').value;
+if(l){const a=lum($('fg').value),b=lum($('bg').value);if(!(a<b&&(b+.05)/(a+.05)>=3)){$('qmsg').textContent='Use a darker QR colour on a lighter background, with strong contrast.';return}}
+const r=await call('qr',l?{center:m,fg:$('fg').value,bg:$('bg').value,img:m==='photo'?ph:''}:{center:m});$('qmsg').textContent=r.ok?'QR settings saved.':r.d.error};
+$('qdp').onclick=()=>$('qc').toBlob(b=>dl(b,'qr-'+idv()+'.png'));
+$('qds').onclick=async()=>{const l=ty()==='link',m=$('qm').value;let href='',round=false;
+if(m==='logo')href=await toData('/favicon.svg');
+else if(m==='photo'){if(l){href=ph;round=true}else if(D.has_photo){href=await toData('/api/avatar/'+encodeURIComponent(idv())+'?v='+D.updated_at);round=true}else href=await toData('/favicon.svg')}
+dl(new Blob([qrSvg(location.origin+(l?'/':'/p/')+idv(),{...qo(),centerHref:href,round})],{type:'image/svg+xml'}),'qr-'+idv()+'.svg')};
+$('qcopy').onclick=()=>copy($('qcopy'),$('qurlv').textContent);
 $('del').onclick=async()=>{if(!confirm('Delete this permanently? This cannot be undone.'))return;const r=await call('delete');
-if(r.ok){$('box').hidden=true;$('f').reset()}else $('msg').textContent=r.d.error};</script>
+if(r.ok){$('box').hidden=true;$('f').reset()}else $('msg').textContent=r.d.error};
+</script>
 </body></html>

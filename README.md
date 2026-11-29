@@ -13,9 +13,9 @@ Powered by [Sharmaji Technology Media](https://gitesh-sharma.github.io/en/org/in
 | Link-in-bio builder | `/create-bio` |
 | Public bio page | `/p/username` |
 | QR code generator | `/qr` |
-| Manage (edit/delete/stats) | `/manage` |
+| Manage (edit link or page, QR code, delete, stats) with one secret key | `/manage` |
 | Report a link or page | `/report` |
-| About, Rules and terms, Privacy | `/about`, `/terms`, `/privacy` |
+| About, Terms, Privacy | `/about`, `/terms`, `/privacy` |
 
 ### No login: how ownership works
 Every short link and bio page gets a random **secret key**, shown once. Only a SHA-256 hash is stored.
@@ -28,6 +28,9 @@ The key is also saved in the creator's browser (`localStorage`) for convenience.
 - Top-left: site logo (links to home). Top-right: **Share** button (Web Share API, falls back to copy link).
 - Automatic **"View on mobile" QR code** card, fixed bottom-right on desktop only (hidden on phones and tablets).
 - Pages are rendered on the server, HTML-escaped, with a strict Content-Security-Policy and `noindex`.
+
+### Manage QR codes with the same secret key
+`/manage` shows a QR section for both short links and bio pages. For a **short link** the owner can change the centre image (site logo, own photo, blank) and the QR colours, save them, and download PNG/SVG. The saved QR is also public at `/api/qr/<slug>.svg` (inline SVG, logo or photo embedded). For a **bio page** the owner can change the centre option (logo, profile photo, blank). Colours are checked server-side (darker code on a lighter background, contrast at least 3:1). Settings are stored in `links.qr_json` / `links.qr_img` and `bios.qr_center`.
 
 ### QR codes
 - Generated on the server for bio pages (inline SVG, no JavaScript) and in the browser for `/qr`, the home page and the create-bio result.
@@ -69,8 +72,8 @@ public/                  static site (Pages build output)
 functions/
   [slug].js              short-link redirect (falls through to static pages)
   p/[username].js        server-rendered bio page
-  api/ shorten.js bio.js manage.js check.js report.js health.js avatar/[username].js
-lib/  util.js (validation, themes, helpers)  guard.js (Turnstile, rate limit, Safe Browsing)  icons.js  qr.js  qrcode.js
+  api/ shorten.js bio.js manage.js check.js report.js health.js avatar/[username].js qr/[slug].js
+lib/  util.js (validation, themes, helpers)  logo.js (logo data URI)  guard.js (Turnstile, rate limit, Safe Browsing)  icons.js  qr.js  qrcode.js
 schema.sql  wrangler.toml
 ```
 
@@ -84,10 +87,10 @@ schema.sql  wrangler.toml
 
 ### Upgrading an existing database
 New columns are added with `ALTER TABLE` (see the bottom of `schema.sql`). Already applied on the live database:
-`avatar_img`, `socials_json`, `qr_center`, and the `ratelimit` table.
+`bios.avatar_img`, `bios.socials_json`, `bios.qr_center`, `links.qr_json`, `links.qr_img`, and the `ratelimit` table.
 
 ## Reserved names
-Short names and usernames cannot be: `qr api p manage create-bio assets admin login terms privacy report about contact` and a few file names (see `RESERVED` in `lib/util.js`).
+Short names and usernames cannot be (the `/api/...` routes are separate and never clash): `qr api p manage create-bio assets admin login terms privacy report about contact` and a few file names (see `RESERVED` in `lib/util.js`).
 
 ## Free-tier limits to watch
 Pages Functions about 100k requests/day (each redirect and bio view counts); D1 about 100k writes/day (click and view counters use writes).
@@ -108,6 +111,7 @@ Pages Functions about 100k requests/day (each redirect and bio view counts); D1 
 - **2026-11-28** Fonts: headings now use the serif Newsreader (closest free match to Claude's serif look), body stays Hind. Fonts are self-hosted, so pages make no requests to Google Fonts and the bio page CSP allows `font-src 'self'`.
 - **2026-11-29** Bio page footer: "Powered by" line matches the other footer text (normal weight, no underline); footer links have no underline. QR stays desktop-only.
 - **2026-11-29** Main site footer redesigned and made responsive: centred and stacked on phones (links never split mid-label, "Rules and terms" shortened to "Rules"), two-column on desktop (notes left, links right), calmer link colours, no bold or underline.
+- **2026-11-29** Footer link renamed "Rules" to "Terms". Terms, Privacy and About pages rewritten to match the current features (QR codes and centre images, profile photos, social icons, share, Turnstile, rate limits, Safe Browsing, secret key, public vs private data). Manage page now also manages QR codes with the same secret key; new public `/api/qr/<slug>.svg`; new columns `links.qr_json`, `links.qr_img`.
 - **2026-11-29** Header: links are a hamburger menu on phones (dropdown panel, closes on outside tap or Esc, works without JS as an inline row) and stay inline on desktop. Footer: fixed oversized gaps (a header `nav a` rule was also hitting the footer links), tighter link spacing, one line on desktop.
 - **2026-11-28** Phase 3: Turnstile, D1 rate limits, URL hardening (no shortener chains, IPs, `user@` links), optional Safe Browsing, same-origin check, `/api/health`, privacy page update. New `ratelimit` table.
 

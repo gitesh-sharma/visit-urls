@@ -1,4 +1,4 @@
-import { sha256, validUrl, cleanBio, json } from '../../lib/util.js';
+import { sha256, validUrl, cleanBio, goodContrast, json } from '../../lib/util.js';
 import { sameOrigin, limit, unsafeUrls } from '../../lib/guard.js';
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: 'Bad request.' }, 403);
@@ -14,8 +14,25 @@ export async function onRequestPost({ request, env }) {
   if (b.action === 'delete') { await env.DB.prepare(`DELETE FROM ${t} WHERE ${col}=?`).bind(id).run(); return json({ ok: true }); }
   if (b.action === 'get') {
     const { edit_key_hash, avatar_img, ...pub } = row;
+    if (link) { try { pub.qr = JSON.parse(row.qr_json || '{}'); } catch { pub.qr = {}; } delete pub.qr_json; }
     if (!link) { pub.links = JSON.parse(row.links_json || '[]'); pub.socials = JSON.parse(row.socials_json || '[]'); pub.has_photo = !!avatar_img; }
     return json(pub);
+  }
+  if (b.action === 'qr') {
+    if (row.disabled) return json({ error: 'This was removed for breaking the terms and cannot be changed.' }, 403);
+    const d = b.data || {}, mode = ['logo', 'photo', 'none'].includes(d.center) ? d.center : null;
+    if (!mode) return json({ error: 'Pick an image option for the centre.' }, 400);
+    if (!link) { await env.DB.prepare('UPDATE bios SET qr_center=? WHERE username=?').bind(mode, id).run(); return json({ ok: true }); }
+    const hex = /^#[0-9a-fA-F]{6}$/, fg = hex.test(d.fg) ? d.fg.toLowerCase() : '#000000', bg = hex.test(d.bg) ? d.bg.toLowerCase() : '#ffffff';
+    if (!goodContrast(fg, bg)) return json({ error: 'Use a darker QR colour on a lighter background, with strong contrast, so every phone can scan it.' }, 400);
+    let img = null;
+    if (mode === 'photo') {
+      img = d.img || row.qr_img || null;
+      if (!img) return json({ error: 'Upload a photo first, or choose another centre option.' }, 400);
+      if (typeof img !== 'string' || img.length > 110000 || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(img)) return json({ error: 'The photo must be a small PNG or JPEG.' }, 400);
+    }
+    await env.DB.prepare('UPDATE links SET qr_json=?, qr_img=? WHERE slug=?').bind(JSON.stringify({ center: mode, fg, bg }), img, id).run();
+    return json({ ok: true });
   }
   if (b.action === 'update') {
     if (row.disabled) return json({ error: 'This was removed for breaking the rules and cannot be changed.' }, 403);

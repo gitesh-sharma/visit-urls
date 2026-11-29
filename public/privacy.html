@@ -1,24 +1,42 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy – Visit URLs</title><meta name="description" content="How Visit URLs handles your data.">
+<title>Privacy – Visit URLs</title><meta name="description" content="What Visit URLs stores, what stays in your browser, and who processes data.">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#07090f"><meta name="msapplication-TileColor" content="#07090f">
 <link rel="preload" href="/assets/fonts/newsreader-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css"><script>document.documentElement.classList.add("js")</script><script src="/assets/nav.js" defer></script>
 </head><body>
 <header><a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30">visit-urls</a><button class="mt" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button><nav class="mn" id="mn" aria-label="Main"><a href="/create-bio">Link in bio</a><a href="/qr">QR code</a><a href="/manage">Manage</a></nav></header>
-<main class="page"><h1>Privacy</h1>
-<p class="sub">Short version: no accounts, no ads, no tracking scripts.</p>
+<main class="page">
+<h1>Privacy</h1>
+<p class="sub">Last updated 29 November 2026. Short version: no accounts, no ads, no tracking scripts, no tracking cookies.</p>
+
 <h2>What we store</h2>
-<ul><li>For a short link: the short name, the destination address, when it was made, its expiry, and a click count.</li><li>For a link-in-bio page: the page name, display name, bio, avatar emoji, theme, your links, and a view count.</li><li>A scrambled (hashed) version of your secret key, never the key itself.</li><li>Reports you send us.</li></ul>
+<ul>
+<li><b>Short links:</b> the short name, the destination address, when it was made, its expiry, a click count, and your QR settings (centre option, colours, and a small copy of your own centre photo if you chose one).</li>
+<li><b>Link-in-bio pages:</b> the page name, display name, bio, emoji, profile photo, colour theme, your links, your social links, your QR centre option, and a view count.</li>
+<li>A scrambled (hashed) version of each secret key, never the key itself.</li>
+<li>Reports that you send us.</li>
+</ul>
+
+<h2>Photos</h2>
+<p>When you choose a photo, it is cropped and shrunk to a small square on your own device before upload. Only that small copy is sent and stored. A profile photo is shown publicly on your page. A QR centre photo is shown inside your public QR code image.</p>
+
+<h2>What is public</h2>
+<p>Anything on a link-in-bio page is public to anyone with its address: name, bio, photo, links, social links and QR code. A short link's destination is public to anyone who opens the link. The QR image of a short link is available at its own public address. Do not put private information on a page.</p>
+
 <h2>What stays in your browser</h2>
-<p>Your secret keys are saved in your browser's local storage so you can manage your links on the same device. Clear your browser data and they are gone, so copy them somewhere safe.</p>
-<h2>What we do not do</h2>
-<p>We do not ask for your name, email or phone number. We do not sell data, show ads, or set tracking cookies. Everything you put on a link-in-bio page is public to anyone with the address.</p>
+<p>Your secret keys are saved in your browser's local storage so you can manage your links on the same device. Clearing your browser data removes them, so copy them somewhere safe. The QR generator makes QR codes in your browser, and the text you type there is not sent to us.</p>
+
 <h2>Abuse protection</h2>
-<p>To stop spam, forms use Cloudflare Turnstile. We count how many links, pages or reports come from one network using a one-way hash of the IP address, which is deleted within a day. Links may also be checked against Google Safe Browsing before they are saved.</p>
-<h2>Cloudflare</h2>
-<p>This site runs on Cloudflare, which processes requests (including IP addresses) to deliver the site and protect it from abuse, under its own privacy policy.</p>
-<h2>Deleting your data</h2>
-<p>Use <a href="/manage">Manage</a> with your secret key to delete a link or page at any time.</p></main><footer><div class="fw"><nav class="fl" aria-label="Footer"><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Rules</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a></nav><div class="ft"><p>Links and pages that break our <a href="/terms">rules</a> are removed.</p><p>Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></div></div></footer>
+<p>To stop spam, forms use Cloudflare Turnstile. To limit how much one network can create, we count requests using a one-way hash of your IP address. These counters reset within a day and are cleaned up automatically. New and edited links may be checked with Google Safe Browsing, which means the link address can be sent to Google for that check.</p>
+
+<h2>Who processes data</h2>
+<p>This site runs on Cloudflare, which delivers the pages, stores our database and processes requests (including IP addresses) under its own privacy policy. Fonts are hosted on this site, so your browser does not contact Google Fonts. We do not sell data and do not show ads.</p>
+
+<h2>Your choices</h2>
+<p>Use <a href="/manage">Manage</a> with your secret key to edit or delete a link, a page, its photo or its QR settings at any time. Deleting removes it from our database. To report something, use the <a href="/report">report form</a>.</p>
+
+<h2>Children and changes</h2>
+<p>Visit URLs is not meant for children under 13. We may update this page, and the date at the top shows the latest version. See also our <a href="/terms">Terms</a>.</p></main><footer><div class="fw"><nav class="fl" aria-label="Footer"><a href="/about">About</a><a href="/qr">QR code</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/report">Report a link</a></nav><div class="ft"><p>Links and pages that break our <a href="/terms">Terms</a> are removed.</p><p>Powered by <a href="https://gitesh-sharma.github.io/en/org/index.html">Sharmaji Technology Media</a></p></div></div></footer>
 
 </body></html>

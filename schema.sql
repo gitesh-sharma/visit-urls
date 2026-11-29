@@ -5,7 +5,9 @@ CREATE TABLE IF NOT EXISTS links (
   clicks INTEGER DEFAULT 0,
   created_at INTEGER,
   expires_at INTEGER,
-  disabled INTEGER DEFAULT 0
+  disabled INTEGER DEFAULT 0,
+  qr_json TEXT,
+  qr_img TEXT
 );
 CREATE TABLE IF NOT EXISTS bios (
   username TEXT PRIMARY KEY,
@@ -22,3 +24,5 @@ CREATE TABLE IF NOT EXISTS blocked_domains (domain TEXT PRIMARY KEY);
 -- ALTER TABLE bios ADD COLUMN avatar_img TEXT;
 -- ALTER TABLE bios ADD COLUMN socials_json TEXT;
 -- ALTER TABLE bios ADD COLUMN qr_center TEXT;
+-- ALTER TABLE links ADD COLUMN qr_json TEXT;
+-- ALTER TABLE links ADD COLUMN qr_img TEXT;
